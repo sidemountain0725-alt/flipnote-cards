@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <title>FlipNote Cards</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">RICH TEXT FLASHCARDS</p>
+        <h1>FlipNote Cards</h1>
+      </div>
+      <div class="auth-area">
+        <span id="user-label" class="user-label"></span>
+        <button id="auth-button" class="button button-secondary">Googleでログイン</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="setup-view" class="panel hidden">
+        <h2>Firebase設定が必要です</h2>
+        <p>
+          <code>firebase-config.js</code> のプレースホルダーを、Firebase Console のWebアプリ設定値に置き換えてください。
+        </p>
+      </section>
+
+      <section id="folder-view" class="view hidden" aria-labelledby="folders-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">FOLDERS</p>
+            <h2 id="folders-heading">フォルダ</h2>
+          </div>
+          <button id="new-folder-button" class="button button-primary">＋ フォルダ作成</button>
+        </div>
+        <div id="folder-list" class="folder-grid"></div>
+      </section>
+
+      <section id="cards-view" class="view hidden" aria-labelledby="cards-heading">
+        <div class="cards-header">
+          <button id="back-to-folders" class="icon-button" aria-label="フォルダ一覧へ戻る">←</button>
+          <div class="cards-title-wrap">
+            <p class="eyebrow">CARDS</p>
+            <h2 id="cards-heading"></h2>
+          </div>
+          <button id="folder-menu-button" class="icon-button" aria-label="フォルダ操作">•••</button>
+        </div>
+
+        <div class="card-toolbar panel">
+          <div class="segmented" role="group" aria-label="カード表示面">
+            <button id="show-all-front" class="segmented-button active">すべてオモテ</button>
+            <button id="show-all-back" class="segmented-button">すべてウラ</button>
+          </div>
+          <button id="new-card-button" class="button button-primary">＋ カード追加</button>
+        </div>
+
+        <div id="card-list" class="card-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="folder-dialog" class="modal">
+    <form method="dialog" id="folder-form" class="modal-card">
+      <h3 id="folder-dialog-title">フォルダを作成</h3>
+      <label class="field-label" for="folder-name-input">フォルダ名</label>
+      <input id="folder-name-input" class="text-input" maxlength="80" required />
+      <div class="modal-actions">
+        <button value="cancel" class="button button-secondary">キャンセル</button>
+        <button id="folder-save-button" value="default" class="button button-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="folder-menu-dialog" class="modal">
+    <div class="modal-card">
+      <h3>フォルダ操作</h3>
+      <div class="stack-actions">
+        <button id="rename-folder-button" class="button button-secondary">名前を変更</button>
+        <button id="delete-folder-button" class="button button-danger">フォルダを削除</button>
+      </div>
+      <form method="dialog" class="modal-actions">
+        <button class="button button-secondary">閉じる</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="card-dialog" class="modal card-editor-modal">
+    <form method="dialog" id="card-form" class="modal-card card-editor-card">
+      <div class="editor-head">
+        <h3 id="card-dialog-title">カードを編集</h3>
+        <select id="card-folder-select" class="select-input" aria-label="保存先フォルダ"></select>
+      </div>
+
+      <section class="editor-section">
+        <div class="editor-label-row">
+          <span class="field-label">オモテ</span>
+          <span class="muted">改行・太字・文字色・蛍光ペン</span>
+        </div>
+        <div class="rich-toolbar" data-target="front-editor">
+          <button type="button" class="format-button" data-command="bold"><strong>B</strong></button>
+          <div class="color-group" aria-label="文字色">
+            <span class="toolbar-caption">A</span>
+            <button type="button" class="color-dot text-color" data-color="#111827" style="--swatch:#111827" aria-label="文字色 黒"></button>
+            <button type="button" class="color-dot text-color" data-color="#dc2626" style="--swatch:#dc2626" aria-label="文字色 赤"></button>
+            <button type="button" class="color-dot text-color" data-color="#2563eb" style="--swatch:#2563eb" aria-label="文字色 青"></button>
+            <button type="button" class="color-dot text-color" data-color="#15803d" style="--swatch:#15803d" aria-label="文字色 緑"></button>
+            <button type="button" class="color-dot text-color" data-color="#ca8a04" style="--swatch:#ca8a04" aria-label="文字色 黄"></button>
+          </div>
+          <div class="color-group" aria-label="蛍光ペン">
+            <span class="toolbar-caption">▰</span>
+            <button type="button" class="color-dot highlight-color" data-color="#fecaca" style="--swatch:#fecaca" aria-label="蛍光ペン 赤"></button>
+            <button type="button" class="color-dot highlight-color" data-color="#fef08a" style="--swatch:#fef08a" aria-label="蛍光ペン 黄"></button>
+            <button type="button" class="color-dot highlight-color" data-color="#bbf7d0" style="--swatch:#bbf7d0" aria-label="蛍光ペン 緑"></button>
+            <button type="button" class="color-dot highlight-color" data-color="#bfdbfe" style="--swatch:#bfdbfe" aria-label="蛍光ペン 青"></button>
+            <button type="button" class="format-button clear-highlight" data-command="clearHighlight" aria-label="蛍光ペン解除">×</button>
+          </div>
+        </div>
+        <div id="front-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true"></div>
+      </section>
+
+      <section class="editor-section">
+        <div class="editor-label-row">
+          <span class="field-label">ウラ</span>
+          <span class="muted">改行・太字・文字色・蛍光ペン</span>
+        </div>
+        <div class="rich-toolbar" data-target="back-editor">
+          <button type="button" class="format-button" data-command="bold"><strong>B</strong></button>
+          <div class="color-group" aria-label="文字色">
+            <span class="toolbar-caption">A</span>
+            <button type="button" class="color-dot text-color" data-color="#111827" style="--swatch:#111827" aria-label="文字色 黒"></button>
+            <button type="button" class="color-dot text-color" data-color="#dc2626" style="--swatch:#dc2626" aria-label="文字色 赤"></button>
+            <button type="button" class="color-dot text-color" data-color="#2563eb" style="--swatch:#2563eb" aria-label="文字色 青"></button>
+            <button type="button" class="color-dot text-color" data-color="#15803d" style="--swatch:#15803d" aria-label="文字色 緑"></button>
+            <button type="button" class="color-dot text-color" data-color="#ca8a04" style="--swatch:#ca8a04" aria-label="文字色 黄"></button>
+          </div>
+          <div class="color-group" aria-label="蛍光ペン">
+            <span class="toolbar-caption">▰</span>
+            <button type="button" class="color-dot highlight-color" data-color="#fecaca" style="--swatch:#fecaca" aria-label="蛍光ペン 赤"></button>
+            <button type="button" class="color-dot highlight-color" data-color="#fef08a" style="--swatch:#fef08a" aria-label="蛍光ペン 黄"></button>
+            <button type="button" class="color-dot highlight-color" data-color="#bbf7d0" style="--swatch:#bbf7d0" aria-label="蛍光ペン 緑"></button>
+            <button type="button" class="color-dot highlight-color" data-color="#bfdbfe" style="--swatch:#bfdbfe" aria-label="蛍光ペン 青"></button>
+            <button type="button" class="format-button clear-highlight" data-command="clearHighlight" aria-label="蛍光ペン解除">×</button>
+          </div>
+        </div>
+        <div id="back-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true"></div>
+      </section>
+
+      <div class="editor-footer">
+        <button id="delete-card-button" type="button" class="button button-danger hidden">カード削除</button>
+        <div class="modal-actions editor-save-actions">
+          <button value="cancel" class="button button-secondary">キャンセル</button>
+          <button id="card-save-button" value="default" class="button button-primary">保存</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./firebase-config.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
