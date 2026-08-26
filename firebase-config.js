@@ -1,7 +1,7 @@
 // Firebase Console > プロジェクト設定 > マイアプリ > Webアプリ の値に置き換えてください。
 // FirebaseのWeb設定値はクライアント側で使う識別情報であり、秘密鍵ではありません。
 window.FIREBASE_CONFIG = {
- apiKey: "AIzaSyCL5C3v7vpiZbwIQLTIIVdfdjG49hC30FI",
+ apiKey: "AIzaSyCL5C3v7vpiZbwIQLTIIvdfdjG49hC30FI",
   authDomain: "flipnote-cards.firebaseapp.com",
   projectId: "flipnote-cards",
   storageBucket: "flipnote-cards.firebasestorage.app",
